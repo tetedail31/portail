@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Kettlebell · 16 kg</title>
+<style>
+:root{--bg:#0d1014;--card:#161b22;--card2:#1d242e;--ink:#eef2f6;--dim:#94a3b3;--accent:#f0b25a;--ok:#4fd1a5;--line:#252e39}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 76px)}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:16px}
+.kicker{margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+h1{margin:0;font-size:28px;line-height:1.12;font-weight:650;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--accent)}
+a.portal{flex:0 0 auto;min-height:38px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--accent);margin-left:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.today{background:linear-gradient(160deg,#1c2430 0%,#161b22 60%);margin-bottom:14px}
+.tag{margin:0 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.today h2{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
+.sub{margin:0;color:var(--dim);font-size:14px}
+.seg{display:flex;gap:8px;margin:16px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px}
+.seg button{flex:1;padding:11px 4px;border-radius:10px;font-size:14px;color:var(--dim)}
+.seg button.on{background:var(--card2);color:var(--ink);font-weight:600}
+.screen{display:none}
+.screen.on{display:block}
+.secTitle{margin:22px 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.secTitle:first-child{margin-top:0}
+.sCard{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:12px;overflow:hidden}
+.sHead{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 14px}
+.badge{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);color:var(--accent);font-weight:700}
+.sHead .t{flex:1;min-width:0}
+.sHead .t b{display:block;font-size:16px}
+.sHead .t span{display:block;color:var(--dim);font-size:12.5px}
+.chev{color:var(--dim);font-size:13px;transition:transform .18s}
+.sCard.open .chev{transform:rotate(90deg)}
+.sBody{display:none;padding:0 14px 12px}
+.sCard.open .sBody{display:block}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line)}
+.row img{width:46px;height:46px;border-radius:10px;background:#0a0d11;object-fit:cover;flex:0 0 auto}
+.row .txt{flex:1;min-width:0}
+.row .txt b{display:block;font-size:14.5px;font-weight:600}
+.row .txt span{display:block;color:var(--dim);font-size:12.5px}
+.reps{font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap}
+.timerBtn{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:14px}
+.note{color:var(--dim);font-size:13.5px;margin:10px 0 0}
+.phase{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.phase b{color:var(--accent);font-size:12.5px;letter-spacing:.06em;flex:0 0 62px;padding-top:2px}
+.phase span{font-size:13.5px;color:var(--ink)}
+.phase p{margin:2px 0 0;font-size:12.5px;color:var(--dim)}
+table.suivi{width:100%;border-collapse:collapse;font-size:13px}
+table.suivi th{color:var(--dim);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 2px;text-align:center}
+table.suivi td{padding:5px 2px;text-align:center;border-top:1px solid var(--line)}
+table.suivi td.w{color:var(--dim);font-weight:600}
+.chk{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card2);display:inline-grid;place-items:center;font-size:13px;color:transparent}
+.chk.on{background:var(--ok);border-color:var(--ok);color:#0a1a14}
+input.num{width:52px;background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:13px;padding:5px 4px;text-align:center}
+.reset{width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid var(--line);color:var(--dim);font-size:13px}
+.sheet{position:fixed;inset:0;background:rgba(5,8,12,.72);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.on{display:flex}
+.sheetIn{background:var(--bg);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:92dvh;overflow:auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 22px)}
+.sheetIn h2{margin:0 0 4px;font-size:22px}
+.sheetIn .reps{margin:0 0 12px;display:block}
+.sheetIn img{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff;margin:2px 0 12px}
+.lbl{margin:14px 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.lbl.ok{color:var(--ok)}
+.lbl.ko{color:#ff8f8f}
+.sheetIn ul{margin:0;padding-left:18px;font-size:14.5px}
+.sheetIn li{margin-bottom:5px}
+.close{width:100%;margin-top:18px;padding:14px;border-radius:14px;background:var(--accent);color:#20180a;font-weight:650}
+.dayc{margin-bottom:10px}
+.meal{margin:0 0 7px;font-size:14px;line-height:1.45}
+.meal:last-child{margin-bottom:0}
+.meal b{display:inline-block;min-width:42px;margin-right:6px;color:var(--accent);font-size:11px;letter-spacing:.1em;text-transform:uppercase;vertical-align:1px}
+.gro{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 70px);background:var(--card2);border:1px solid var(--accent);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:650;color:var(--accent);display:none;z-index:30}
+.chip.on{display:block}
+a.portalbar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;min-height:52px;padding-bottom:env(safe-area-inset-bottom);background:var(--accent);color:#20180a;font-weight:700;font-size:15px;letter-spacing:.02em;z-index:15}
+@media (min-width:560px){a.portalbar{position:sticky;max-width:520px;margin:14px auto 0;border-radius:14px;bottom:14px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div>
+      <p class="kicker">Programme maison</p>
+      <h1>Kettlebell <em>16 kg</em></h1>
+    </div>
+    <a class="portal" href="../">Portail ↗</a>
+  </header>
+
+  <section class="card today" id="today"></section>
+
+  <nav class="seg" id="seg">
+    <button data-v="seances" class="on">Séances</button>
+    <button data-v="tech">Technique</button>
+    <button data-v="menus">Menus</button>
+    <button data-v="suivi">Suivi</button>
+  </nav>
+
+  <section class="screen on" id="v-seances"></section>
+  <section class="screen" id="v-tech"></section>
+  <section class="screen" id="v-menus"></section>
+  <section class="screen" id="v-suivi"></section>
+</div>
+
+<div class="chip" id="chip"></div>
+<a class="portalbar" href="../">← Portail</a>
+
+<div class="sheet" id="sheet"><div class="sheetIn" id="sheetIn"></div></div>
+
+<script>
+var EX = {
+  "deadlift": {n:"Deadlift kettlebell", gif:"media/deadlift.gif",
+    ok:["Kettlebell entre les pieds, poitrine haute, dos plat.","Pousser le sol, les hanches avancent en premier."],
+    ko:["Arrondir le bas du dos.","Décoller les talons.","Épaules en avant du kettlebell."]},
+  "swing": {n:"Swing russe", gif:"media/swing.gif",
+    ok:["Charnière des hanches, tibias quasi verticaux.","Bras tendus et passifs, fessiers serrés en haut."],
+    ko:["Plier les genoux comme pour un squat.","Tirer avec les bras.","Cambrer les lombaires en haut."]},
+  "goblet-squat": {n:"Goblet squat", gif:"media/goblet-squat.gif",
+    ok:["Kettlebell contre la poitrine, coudes serrés entre les genoux en bas.","Talons ancrés, poitrine haute."],
+    ko:["Talons qui se lèvent.","Genoux qui rentrent vers l’intérieur.","Dos qui s’arrondit en bas."]},
+  "reverse-lunge": {n:"Fente arrière", gif:"media/reverse-lunge.gif",
+    ok:["Grand pas en arrière, genou arrière vers le sol, buste droit.","Pousser dans le talon avant pour remonter."],
+    ko:["Pas trop court.","Buste penché en avant.","Genou avant qui plonge loin devant les orteils."]},
+  "push-up": {n:"Pompes", gif:"media/push-up.gif",
+    ok:["Mains sous les épaules, corps en une ligne talons–hanches–tête.","Descendre jusqu’à 2 cm du sol, coudes à 45°."],
+    ko:["Hanches qui tombent.","Fesses relevées.","Coudes écartés à 90°."]},
+  "row-1-bras": {n:"Rameur 1 bras", gif:"media/row-1-bras.gif",
+    ok:["Rester en position de charnière, main libre appuyée sur le genou.","Coude vers la hanche, omoplate serrée, descente lente."],
+    ko:["Tourner le buste.","Hausser l’épaule.","Tirer avec le bas du dos."]},
+  "halo": {n:"Halo", gif:"media/halo.gif",
+    ok:["Kettlebell tenue par l’anse à deux mains, tourne près de la tête.","Ceinture stable, mouvements lents."],
+    ko:["Cambrer.","Aller trop vite.","Forcer sur une épaule qui craque."]},
+  "press-1-bras": {n:"Presse épaule 1 bras", gif:"media/press-1-bras.gif",
+    ok:["Kettlebell au rack (épaule), côtes basses, fessiers serrés.","Bras verrouillé au-dessus de l’oreille, descente lente."],
+    ko:["Cambrer le dos.","Se pencher sur le côté.","Verrouiller le coude brutalement."]},
+  "clean": {n:"Clean", gif:"media/clean.gif",
+    ok:["Départ en swing bas, kettlebell qui monte près du corps.","Poignet neutre, réception au rack en absorbant avec les jambes."],
+    ko:["Arc loin du corps.","Réception sur le poignet.","Anse serrée trop fort."]},
+  "turkish-get-up": {n:"Turkish get-up", gif:"media/turkish-get-up.gif",
+    ok:["Regard sur le kettlebell jusqu’à la position assise.","Appui avec la main libre, chaque étape contrôlée, retour en inversant."],
+    ko:["Se presser.","Lever le kettlebell avant d’être stable.","Charger avant de savoir le faire à vide."]},
+  "farmer-carry": {n:"Farmer carry", gif:"media/farmer-carry.gif",
+    ok:["Deux kettlebells sur les côtés, épaules basses, buste droit.","Ventre serré, pas courts."],
+    ko:["Se pencher d’un côté.","Hausser les épaules.","Bloquer la respiration."]},
+  "plank": {n:"Planche", gif:"media/plank.gif",
+    ok:["Coudes sous les épaules, corps en ligne.","Ventre et fessiers serrés, respirer."],
+    ko:["Hanches qui tombent.","Fesses en l’air.","Tête qui pique vers le sol."]},
+  "side-plank": {n:"Planche latérale", gif:"media/side-plank.gif",
+    ok:["Coude sous l’épaule, hanches hautes, corps en ligne.","Épaule éloignée de l’oreille."],
+    ko:["Hanches qui tombent.","Torse qui roule vers l’avant."]},
+  "cat-cow": {n:"Chat-vache", gif:"media/cat-cow.gif",
+    ok:["À quatre pattes, mains sous les épaules, genoux sous les hanches.","Dos creux en inspirant, dos rond en expirant, lentement."],
+    ko:["À-coups.","Coudes bloqués.","Amplitude forcée."]},
+  "90-90": {n:"90/90 hanches", gif:"media/90-90.gif",
+    ok:["Assis, genoux pliés à 90°, basculer les deux genoux d’un côté puis de l’autre.","Buste stable."],
+    ko:["Forcer.","Décoller les fesses.","Arrondir le dos."]},
+  "squat-jump": {n:"Squat jump", gif:null,
+    ok:["Descente rapide, impulsion maximale des deux pieds, bras qui montent.","Réception genoux fléchis, sur parquet ou gazon."],
+    ko:["Sauter sur du béton.","Jambes raides à la réception.","Continuer la série quand la hauteur baisse."]},
+  "marche": {n:"Marche", gif:null,
+    ok:["25 à 40 minutes, allure où tu peux encore parler."],
+    ko:["Courir à la place : ce n’est pas le but de cette séance."]},
+  "respiration": {n:"Respiration diaphragmatique", gif:null,
+    ok:["Assis ou allongé, main sur le ventre : inspirer 4 s, expirer 6 s."],
+    ko:["Bloquer les épaules en inspirant."]}
+};
+
+var WARM = "Cercles d’épaules 30 s · rotations de bassin 30 s · 10 squats à vide · 10 deadlifts à vide · 10 fentes marchées · 20 s de respiration. Les jours de saut : + 2 × 5 talons-fesses et 2 × 5 montées de genoux.";
+
+var SESS = {
+  A: {n:"Séance A — force bas du corps", d:"20 min · 3 min d’échauffement, 15 min de travail", items:[
+    {e:"deadlift", r:"3 × 10", rest:60},
+    {e:"goblet-squat", r:"3 × 10", rest:60},
+    {e:"reverse-lunge", r:"2 × 8 / jambe", rest:45, t:"Fentes arrière, kettlebell en gobelet"},
+    {e:"press-1-bras", r:"3 × 5", rest:45, t:"Presse épaule 1 bras", note:"À partir de S3 seulement."}
+  ]},
+  B: {n:"Séance B — haut du corps + gainage", d:"20 min", items:[
+    {e:"push-up", r:"4 × 6–8", rest:60, t:"Pompes (sur genoux si besoin)"},
+    {e:"row-1-bras", r:"4 × 8 / bras", rest:45},
+    {e:"halo", r:"2 × 8", rest:45},
+    {e:"side-plank", r:"2 × 20 s / côté", rest:30},
+    {e:"turkish-get-up", r:"2 × 1 / côté", rest:30, note:"À vide jusqu’à S5."}
+  ]},
+  C: {n:"Séance C — puissance + détente", d:"20 min · 48 h avant le volley", items:[
+    {e:"swing", r:"4 × 10", rest:60, note:"Vitesse maximale, 10 répétitions nettes."},
+    {e:"squat-jump", r:"3 × 3 → 4 × 5", rest:90, t:"Squat jump", note:"S1–4 : 3 × 3 · S5–8 : 4 × 4 · S9–12 : 4 × 5. La série s’arrête dès que la hauteur baisse."},
+    {e:"goblet-squat", r:"3 × 6", rest:60, t:"Goblet squat, 2 s de pause en bas"},
+    {e:"farmer-carry", r:"2 × 40 s", rest:45},
+    {e:"plank", r:"2 × 30 s", rest:30}
+  ]},
+  D: {n:"Séance D — mobilité", d:"20 min, aucune charge lourde", items:[
+    {e:"marche", r:"10 min", rest:0, t:"Marche ou vélo souple"},
+    {e:"cat-cow", r:"2 × 10", rest:30},
+    {e:"90-90", r:"2 × 8 / côté", rest:30},
+    {e:"respiration", r:"2 min", rest:0},
+    {e:"90-90", r:"élongation ischio 2 × 30 s / côté", rest:0, t:"Étirement ischio-jambiers", note:"Dos plat, on descend jusqu’à la tension, pas jusqu’à la douleur."},
+    {e:"respiration", r:"2 × 8 / côté", rest:0, t:"Ouverture thoracique au sol", note:"Sur le côté, genoux serrés, bras qui s’ouvre vers le plafond."}
+  ]}
+};
+
+var WEEK = [
+  {d:"dimanche", t:"Séance D — mobilité", s:"20 min, aucune charge lourde", go:"D"},
+  {d:"lundi", t:"Volley", s:"Séance du soir. Pas de kettlebell, pas de saut.", go:null},
+  {d:"mardi", t:"Récupération", s:"Marche 25–30 min et mobilité légère. Rien de lourd.", go:null},
+  {d:"mercredi", t:"Séance A — force bas du corps", s:"Deadlift, goblet squat, fentes, presse.", go:"A"},
+  {d:"jeudi", t:"Séance B — haut du corps + gainage", s:"Pompes, rameur, halos, planche latérale, get-up.", go:"B"},
+  {d:"vendredi", t:"Marche ou repos", s:"30–40 min de marche, ou repos.", go:null},
+  {d:"samedi", t:"Séance C — puissance + détente", s:"Swing, squat jumps, goblet squat, carry, planche.", go:"C"}
+];
+
+var PHASES = [
+  {p:"S1–S4", t:"Apprentissage", s:"RPE 6, repos pleins, 3 × 3 sauts. On apprend le pli des hanches et l’appel à deux pieds."},
+  {p:"S5–S8", t:"Maintien", s:"+2 reps sur deadlift et goblet squat, sauts 4 × 4, get-up à 16 kg si propre à vide 5 fois par côté. RPE 7."},
+  {p:"S9–S12", t:"Densité douce", s:"Repos −15 s (60 → 45 s) sur A et B, sauts 4 × 5. RPE 7–8, zéro échec."}
+];
+
+var RULES = [
+  "Un swing est un pli des hanches, pas un squat — dos neutre, bras inertes. Douleur lombaire = arrêt immédiat.",
+  "La séance D n’est pas négociable : 3 séances de kettlebell + 1 volley + des sauts, c’est déjà 4 jours de charge.",
+  "Jamais l’échec. La série s’arrête quand la technique casse.",
+  "Genou ou tendon d’Achille douloureux le lendemain des sauts → 2 × 3 sauts la fois suivante, et on ne monte pas.",
+  "Rythme de perte : 0,4–0,6 kg par semaine. Protéines : 1,6–2,0 g/kg par jour."
+];
+
+function el(h){var d=document.createElement("div");d.innerHTML=h.trim();return d.firstChild}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+/* ---------- today ---------- */
+(function(){
+  var w = WEEK[new Date().getDay()];
+  var d = new Date().toLocaleDateString("fr-FR",{weekday:"long", day:"numeric", month:"long"});
+  document.getElementById("today").innerHTML =
+    '<p class="tag">Aujourd’hui · ' + esc(d) + '</p><h2>' + esc(w.t) + '</h2><p class="sub">' + esc(w.s) +
+    '</p>' + (w.go ? '<button class="primary" style="margin-top:14px" data-open="' + w.go + '">Ouvrir la séance</button>' : '');
+})();
+
+/* ---------- séances ---------- */
+(function(){
+  var root = document.getElementById("v-seances");
+  var html = '<h2 class="secTitle">Échauffement — 3 min</h2><div class="card"><p class="note" style="margin:0">' + esc(WARM) + '</p></div>';
+  ["A","B","C","D"].forEach(function(k){
+    var s = SESS[k];
+    html += '<div class="sCard" id="s-' + k + '"><button class="sHead" data-toggle="' + k + '">' +
+      '<span class="badge">' + k + '</span><span class="t"><b>' + esc(s.n) + '</b><span>' + esc(s.d) + '</span></span>' +
+      '<span class="chev">›</span></button><div class="sBody">';
+    s.items.forEach(function(it, i){
+      var e = EX[it.e];
+      var thumb = e.gif ? '<img src="' + e.gif + '" alt="" loading="lazy">' : '<img alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2746%27 height=%2746%27%3E%3Crect width=%2746%27 height=%2746%27 fill=%27%231d242e%27/%3E%3C/svg%3E">';
+      html += '<button class="row" data-ex="' + it.e + '" data-t="' + esc(it.t || e.n) + '" data-r="' + esc(it.r) + '">' + thumb +
+        '<span class="txt"><b>' + esc(it.t || e.n) + '</b><span>' + (it.rest ? "repos " + it.rest + " s" : "&nbsp;") + '</span></span>' +
+        '<span class="reps">' + esc(it.r) + '</span>' +
+        (it.rest ? '<span class="timerBtn" data-timer="' + it.rest + '">⏱</span>' : '') + '</button>' +
+        (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '');
+    });
+    html += '</div></div>';
+  });
+  html += '<h2 class="secTitle">Progression sur 12 semaines</h2><div class="card">' +
+    PHASES.map(function(p){return '<div class="phase"><b>' + p.p + '</b><div><span>' + esc(p.t) + '</span><p>' + esc(p.s) + '</p></div></div>'}).join("") + '</div>';
+  html += '<h2 class="secTitle">Règles</h2><div class="card">' + RULES.map(function(r,i){return '<div class="phase"><b>' + (i+1) + '</b><div><span>' + esc(r) + '</span></div></div>'}).join("") + '</div>';
+  html += '<h2 class="secTitle">Semaine type</h2><div class="card">' + WEEK.slice(1).concat(WEEK[0]).map(function(w){
+      return '<div class="phase"><b>' + w.d.slice(0,3) + '</b><div><span>' + esc(w.t) + '</span><p>' + esc(w.s) + '</p></div></div>'}).join("") + '</div>';
+  root.innerHTML = html;
+})();
+
+/* ---------- technique ---------- */
+(function(){
+  var ids = Object.keys(EX).filter(function(k){return EX[k].gif});
+  document.getElementById("v-tech").innerHTML = '<h2 class="secTitle">Technique illustrée</h2>' + ids.map(function(k){
+    var e = EX[k];
+    return '<button class="row" style="border:1px solid var(--line);border-radius:16px;padding:11px 12px;margin-bottom:9px;background:var(--card)" data-ex="' + k + '" data-t="' + esc(e.n) + '" data-r="">' +
+      '<img src="' + e.gif + '" alt="" loading="lazy"><span class="txt"><b>' + esc(e.n) + '</b><span>À faire / à éviter</span></span><span class="chev">›</span></button>';
+  }).join("");
+})();
+
+/* ---------- suivi ---------- */
+var KEY = "kb16.suivi.v1";
+function loadS(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function saveS(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+(function(){
+  var s = loadS();
+  var cols = ["A","B","C","D","V"];
+  var html = '<h2 class="secTitle">Suivi — 12 semaines</h2><div class="card"><table class="suivi"><tr><th>Sem.</th>' +
+    cols.map(function(c){return '<th>' + c + '</th>'}).join("") + '<th>Poids</th><th>Détente</th></tr>';
+  for(var i=1;i<=12;i++){
+    html += '<tr><td class="w">S' + i + '</td>';
+    cols.forEach(function(c){
+      var on = s["w"+i+c];
+      html += '<td><button class="chk' + (on ? ' on' : '') + '" data-chk="w' + i + c + '">✓</button></td>';
+    });
+    html += '<td><input class="num" inputmode="decimal" data-num="p' + i + '" value="' + esc(s["p"+i]||"") + '" placeholder="kg"></td>' +
+            '<td><input class="num" inputmode="decimal" data-num="d' + i + '" value="' + esc(s["d"+i]||"") + '" placeholder="cm"></td></tr>';
+  }
+  html += '</table><p class="note">A / B / C / D : séances faites. V : volley. Poids : moyenne de la semaine. Détente : test du mur, bras levés puis saut maximal, toutes les 4 semaines.</p>' +
+          '<button class="reset" data-reset="1">Effacer le suivi</button></div>';
+  document.getElementById("v-suivi").innerHTML = html;
+})();
+
+var MENUS = [{"j": 1, "m": "poulet 180 g, poireaux 200 g, fromage blanc 0 % 200 g, huile 15 g, riz 200 g + amandes 15 g", "s": "colin 230 g, épinards 250 g, skyr 200 g, huile 15 g, quinoa 140 g + amandes 25 g", "k": 1780, "p": 168}, {"j": 2, "m": "steak haché 5 % 180 g, carottes 200 g, skyr 150 g, huile 15 g, pâtes complètes 240 g", "s": "dinde 160 g, choux de Bruxelles 250 g, fromage blanc 0 % 230 g, huile 15 g, pommes de terre 165 g + amandes 20 g", "k": 1784, "p": 158}, {"j": 3, "m": "cabillaud 230 g, chou vert 200 g, fromage blanc 0 % 200 g, huile 15 g, riz 245 g + amandes 25 g", "s": "dinde 170 g, carottes 250 g, skyr 200 g, huile 15 g, lentilles 85 g + amandes 25 g", "k": 1783, "p": 160}, {"j": 4, "m": "dinde 180 g, chou vert 200 g, yaourt grec 0 % 170 g, huile 15 g, quinoa 195 g + amandes 25 g", "s": "poulet 170 g, poireaux 250 g, skyr 150 g, huile 15 g, pâtes complètes 100 g + amandes 20 g", "k": 1781, "p": 170}, {"j": 5, "m": "thon au naturel 150 g, poêlée de légumes d’hiver 150 g, fromage blanc 0 % 230 g, huile 15 g, lentilles 265 g + amandes 25 g", "s": "saumon 150 g, endives 250 g, fromage blanc 0 % 280 g, huile 11 g, riz 200 g", "k": 1780, "p": 153}, {"j": 6, "m": "poulet 180 g, poêlée de légumes d’hiver 250 g, fromage blanc 0 % 250 g, huile 15 g, riz 150 g + amandes 15 g", "s": "3 œufs, thon au naturel 100 g, chou vert 200 g, fromage blanc 0 % 280 g, huile 14 g, lentilles 180 g", "k": 1781, "p": 175}, {"j": 7, "m": "jambon blanc 120 g, 2 œufs, épinards 200 g, skyr 230 g, huile 15 g, riz 255 g", "s": "poulet 170 g, céleri 250 g, fromage blanc 0 % 230 g, huile 15 g, quinoa 130 g + amandes 20 g", "k": 1777, "p": 158}, {"j": 8, "m": "colin 230 g, carottes 200 g, fromage blanc 0 % 200 g, huile 15 g, riz 220 g + amandes 25 g", "s": "poulet 190 g, courge butternut 250 g, skyr 150 g, huile 15 g, patate douce 110 g + amandes 15 g", "k": 1782, "p": 156}, {"j": 9, "m": "poulet 170 g, chou-fleur 200 g, skyr 200 g, huile 15 g, patate douce 250 g + amandes 20 g", "s": "steak haché 5 % 140 g, poêlée de légumes d’hiver 250 g, fromage blanc 0 % 230 g, huile 15 g, riz 180 g + amandes 5 g", "k": 1782, "p": 154}, {"j": 10, "m": "saumon 150 g, chou vert 200 g, fromage blanc 0 % 280 g, huile 11 g, riz 265 g", "s": "thon au naturel 150 g, mâche 200 g, skyr 230 g, huile 15 g, haricots blancs 145 g + amandes 25 g", "k": 1783, "p": 153}, {"j": 11, "m": "dinde 180 g, poireaux 200 g, fromage blanc 0 % 200 g, huile 15 g, pâtes complètes 160 g + amandes 25 g", "s": "cabillaud 180 g, haricots verts 250 g, fromage blanc 0 % 230 g, huile 15 g, riz 150 g + amandes 30 g", "k": 1776, "p": 152}, {"j": 12, "m": "steak haché 5 % 150 g, betterave 150 g, skyr 230 g, huile 15 g, haricots rouges 220 g + amandes 10 g", "s": "jambon blanc 120 g, 2 œufs, choux de Bruxelles 250 g, fromage blanc 0 % 230 g, huile 15 g, pommes de terre 260 g", "k": 1779, "p": 156}, {"j": 13, "m": "cabillaud 230 g, endives 200 g, fromage blanc 0 % 150 g, huile 15 g, lentilles 280 g + amandes 30 g", "s": "colin 180 g, épinards 250 g, skyr 230 g, huile 15 g, patate douce 215 g + amandes 25 g", "k": 1776, "p": 163}, {"j": 14, "m": "poulet 180 g, courge butternut 200 g, yaourt grec 0 % 200 g, huile 15 g, pommes de terre 240 g + amandes 15 g", "s": "cabillaud 230 g, chou-fleur 250 g, fromage blanc 0 % 200 g, huile 15 g, pommes de terre 245 g + amandes 25 g", "k": 1778, "p": 158}];
+var COURSES = ["Fromage blanc 0 % 3620 g", "Skyr 1970 g", "Riz cuit 1865 g", "Poulet 1240 g", "Pommes de terre cuites 910 g", "Cabillaud 870 g", "Lentilles cuites 810 g", "Chou vert 800 g", "Épinards 700 g", "Dinde 690 g", "Poireaux 650 g", "Carottes 650 g", "Poêlée de légumes d’hiver 650 g", "Colin 640 g", "Patate douce cuite 575 g", "Pâtes complètes cuites 500 g", "Choux de Bruxelles 500 g", "Steak haché 5 % 470 g", "Amandes 465 g", "Quinoa cuit 465 g", "Endives 450 g", "Courge butternut 450 g", "Chou-fleur 450 g", "huile d’olive 410 g", "Thon au naturel 400 g", "Yaourt grec 0 % 370 g", "7 œufs", "Saumon 300 g", "Céleri 250 g", "Haricots verts 250 g", "Jambon blanc 240 g", "Haricots rouges cuits 220 g", "Mâche 200 g", "Betterave 150 g", "Haricots blancs cuits 145 g"];
+
+/* ---------- menus ---------- */
+(function(){
+  var h = '<h2 class="secTitle">Menus — 14 jours</h2><p class="note" style="margin:-6px 0 12px">Deux repas par jour, le matin au thé. Poids des féculents = cuit (riz cuit ≈ 0,35 × poids cru). Environ 1 780 kcal et 150–175 g de protéines par jour.</p>';
+  MENUS.forEach(function(d){
+    h += '<div class="card dayc"><p class="tag">Jour ' + d.j + ' · ' + d.k + ' kcal · ' + d.p + ' g de protéines</p>' +
+         '<p class="meal"><b>Midi</b>' + esc(d.m) + '</p><p class="meal"><b>Soir</b>' + esc(d.s) + '</p></div>';
+  });
+  h += '<h2 class="secTitle">Courses — 14 jours</h2><div class="card"><ul class="gro">' +
+       COURSES.map(function(c){return '<li>' + esc(c) + '</li>'}).join('') +
+       '</ul><p class="note">Légumes d’hiver ou surgelés : poireaux, carottes, choux, courge, endives, mâche, céleri, épinards, haricots verts, brocoli, chou-fleur, poêlée d’hiver.</p></div>';
+  document.getElementById('v-menus').innerHTML = h;
+})();
+
+/* ---------- interactions ---------- */
+document.addEventListener("click", function(ev){
+  var t = ev.target.closest("[data-toggle],[data-open],[data-ex],[data-timer],[data-chk],[data-reset],[data-v]");
+  if(!t) return;
+  if(t.hasAttribute("data-v")){
+    document.querySelectorAll("#seg button").forEach(function(b){b.classList.toggle("on", b === t)});
+    ["seances","tech","menus","suivi"].forEach(function(v){document.getElementById("v-"+v).classList.toggle("on", v === t.getAttribute("data-v"))});
+    window.scrollTo({top:0,behavior:"smooth"});
+    return;
+  }
+  if(t.hasAttribute("data-toggle")){ t.closest(".sCard").classList.toggle("open"); return; }
+  if(t.hasAttribute("data-open")){
+    var k = t.getAttribute("data-open");
+    document.getElementById("s-" + k).classList.add("open");
+    document.querySelector('#seg button[data-v="seances"]').click();
+    document.getElementById("s-" + k).scrollIntoView({behavior:"smooth", block:"start"});
+    return;
+  }
+  if(t.hasAttribute("data-timer")){ startTimer(parseInt(t.getAttribute("data-timer"),10)); return; }
+  if(t.hasAttribute("data-chk")){
+    var key = t.getAttribute("data-chk"); var s = loadS(); s[key] = !s[key]; saveS(s); t.classList.toggle("on", !!s[key]); return;
+  }
+  if(t.hasAttribute("data-reset")){
+    if(confirm("Effacer tout le suivi ?")){ localStorage.removeItem(KEY); location.reload(); }
+    return;
+  }
+  if(t.hasAttribute("data-ex")){ openSheet(t.getAttribute("data-ex"), t.getAttribute("data-t"), t.getAttribute("data-r")); }
+});
+
+document.addEventListener("input", function(ev){
+  var n = ev.target.getAttribute && ev.target.getAttribute("data-num");
+  if(!n) return; var s = loadS(); s[n] = ev.target.value; saveS(s);
+});
+
+function openSheet(id, title, reps){
+  var e = EX[id]; if(!e) return;
+  document.getElementById("sheetIn").innerHTML =
+    '<h2>' + esc(title || e.n) + '</h2>' + (reps ? '<span class="reps">' + esc(reps) + '</span>' : '') +
+    (e.gif ? '<img src="' + e.gif + '" alt="' + esc(e.n) + '">' : '') +
+    '<p class="lbl ok">À faire</p><ul>' + e.ok.map(function(x){return '<li>' + esc(x) + '</li>'}).join("") + '</ul>' +
+    '<p class="lbl ko">À éviter</p><ul>' + e.ko.map(function(x){return '<li>' + esc(x) + '</li>'}).join("") + '</ul>' +
+    '<button class="close" data-close="1">Fermer</button>';
+  document.getElementById("sheet").classList.add("on");
+}
+document.addEventListener("click", function(ev){
+  if(ev.target.id === "sheet" || ev.target.hasAttribute("data-close")) document.getElementById("sheet").classList.remove("on");
+});
+
+/* ---------- minuteur ---------- */
+var tEnd = 0, tInt = null;
+function startTimer(sec){
+  var chip = document.getElementById("chip");
+  tEnd = Date.now() + sec * 1000;
+  chip.classList.add("on"); chip.textContent = "⏱ " + sec + " s";
+  clearInterval(tInt);
+  tInt = setInterval(function(){
+    var left = Math.max(0, Math.round((tEnd - Date.now()) / 1000));
+    chip.textContent = "⏱ " + left + " s";
+    if(left <= 0){
+      clearInterval(tInt); chip.classList.remove("on");
+      if(navigator.vibrate) navigator.vibrate(300);
+    }
+  }, 200);
+  chip.onclick = function(){ clearInterval(tInt); chip.classList.remove("on"); };
+}
+</script>
+</body>
+</html>
