@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Clipper · tes vidéos longues en clips verticaux</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--line:#24314a;--txt:#e8eefc;--dim:#9aa8c2;--acc:#4da3ff;--ok:#38d39f;--warn:#ffb454}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:18px 14px 60px;max-width:640px;margin:0 auto}
+a{color:var(--acc)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+h1{font-size:1.45rem;margin:0;letter-spacing:-.02em}
+.sub{color:var(--dim);font-size:.87rem;margin:4px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.card.off{opacity:.45;pointer-events:none}
+h2{font-size:1rem;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+h2 .n{background:var(--acc);color:#06111f;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;flex:none}
+.hint{font-size:.8rem;color:var(--dim);margin:6px 0 0}
+button{background:var(--acc);color:#06111f;border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:.9rem;cursor:pointer}
+button.sec{background:#1d2b45;color:var(--txt);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=number],input[type=text],input[type=range]{background:#0d1526;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:.85rem}
+input[type=range]{padding:0}
+label{font-size:.83rem;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>div{display:flex;flex-direction:column;gap:4px}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--dim);font-size:.86rem}
+.drop.hi{border-color:var(--acc);color:var(--txt)}
+.bar{height:6px;background:#0d1526;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.clip{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;background:#101a2c}
+.clip .t{font-weight:700;font-size:.9rem}
+.clip .m{font-size:.78rem;color:var(--dim)}
+.clip .ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.clip input[type=number]{width:64px}
+.pv{display:flex;gap:12px;flex-wrap:wrap}
+canvas#pv{width:270px;aspect-ratio:9/16;background:#000;border-radius:12px;border:1px solid var(--line);touch-action:none;cursor:crosshair}
+.pvside{flex:1;min-width:170px;display:flex;flex-direction:column;gap:8px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem}
+.ok{color:var(--ok)} .warn{color:var(--warn)}
+details{font-size:.83rem;color:var(--dim)}
+details summary{cursor:pointer;color:var(--txt)}
+.res{margin-top:8px;font-size:.82rem}
+.res a{font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+</style>
+</head>
+<body>
+<div class="top"><a href="../" style="text-decoration:none">← Portail</a><span class="hint">local · rien n'est envoyé</span></div>
+<h1>Clipper</h1>
+<p class="sub">Ta vidéo longue entre, les clips 9:16 sous-titrés sortent. Transcription, détection des moments, recadrage et sous-titres tournent dans ce navigateur.</p>
+
+<video id="vid" playsinline preload="auto" style="display:none"></video>
+
+<section class="card" id="s1">
+  <h2><span class="n">1</span>Dépose</h2>
+  <div class="drop" id="drop">Glisse une vidéo ici ou <button class="sec" id="pick" type="button">choisir un fichier</button>
+    <input type="file" id="file" accept="video/*" hidden></div>
+  <p class="hint" id="meta"></p>
+</section>
+
+<section class="card off" id="s2">
+  <h2><span class="n">2</span>Écoute</h2>
+  <div class="row">
+    <div><label>Modèle</label><select id="model">
+      <option value="Xenova/whisper-base">whisper-base · rapide (~40 Mo)</option>
+      <option value="Xenova/whisper-small">whisper-small · meilleur en français (plus lent)</option>
+    </select></div>
+    <div><label>Langue</label><select id="lang">
+      <option value="fr">français</option><option value="en">anglais</option><option value="">détection auto</option>
+    </select></div>
+    <div style="justify-content:flex-end"><button id="go">Transcrire</button></div>
+  </div>
+  <div class="bar"><i id="pbar"></i></div>
+  <p class="hint" id="txst">Le modèle (~40 à 150 Mo) se télécharge une fois depuis Hugging Face, puis reste en cache.</p>
+  <details style="margin-top:8px"><summary>Texte transcrit</summary><p class="mono" id="txt" style="white-space:pre-wrap"></p></details>
+</section>
+
+<section class="card off" id="s3">
+  <h2><span class="n">3</span>Trouve</h2>
+  <div class="row">
+    <div><label>Durée cible</label><select id="clen"><option value="25">~25 s</option><option value="35" selected>~35 s</option><option value="50">~50 s</option></select></div>
+    <div><label>Nombre de clips</label><select id="cnum"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></div>
+    <div style="justify-content:flex-end"><button id="find">Découper</button></div>
+  </div>
+  <p class="hint">Sélection par règles : phrases complètes, mots d'accroche, questions, chiffres, débit de parole. Aucun modèle ne juge le sens.</p>
+  <div id="clips"></div>
+</section>
+
+<section class="card off" id="s4">
+  <h2><span class="n">4</span>Recadre et sous-titre</h2>
+  <div class="pv">
+    <canvas id="pv" width="540" height="960"></canvas>
+    <div class="pvside">
+      <p class="hint" id="pvname">Choisis un clip à gauche.</p>
+      <div><label>Zoom <span id="zv">1.00</span>×</label><input type="range" id="zoom" min="1" max="2" step="0.05" value="1" style="width:100%"></div>
+      <div><label>Position du texte</label><select id="pos"><option value="0.74">bas</option><option value="0.5">milieu</option><option value="0.2">haut</option></select></div>
+      <div><label>Taille du texte</label><select id="size"><option value="0.85">petit</option><option value="1" selected>normal</option><option value="1.2">grand</option></select></div>
+      <button class="sec" id="play" type="button">▶ Lire le clip</button>
+      <p class="hint">Clique dans l'image pour placer le centre du cadre. Pas de suivi de visage automatique.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card off" id="s5">
+  <h2><span class="n">5</span>Poste</h2>
+  <p class="hint">L'export lit le clip en temps réel (30 s de clip = 30 s d'attente) : garde l'onglet visible. Format MP4 si le navigateur sait encoder H.264 + AAC, sinon WebM.</p>
+  <div id="exports"></div>
+</section>
+
+<section class="card">
+  <details>
+    <summary>Ce que fait vraiment cet outil, et ce qu'il ne fait pas</summary>
+    <p>• Transcription : Whisper (transformers.js) exécuté en WebAssembly dans l'onglet. Compte environ 2 à 3 fois la durée de la vidéo sur un PC correct ; inutilisable sur téléphone pour une vidéo d'une heure.</p>
+    <p>• Sélection des moments : règles (phrases finies, accroches, questions, chiffres, débit). Aucune compréhension du sens.</p>
+    <p>• Recadrage : cadrage 9:16 centré sur le point que tu choisis, zoom réglable. Pas de suivi de visage.</p>
+    <p>• Sous-titres : mot à mot, synchronisés sur les horodatages Whisper, incrustés à l'image. Fichier .srt fourni à côté.</p>
+    <p>• Export : MediaRecorder ou WebCodecs selon le navigateur. Chrome/Edge bureau : MP4 (H.264/AAC). Safari : MP4. Firefox : WebM.</p>
+    <p>• Limite mémoire : au-delà de ~90 min, la piste audio décodée devient lourde ; coupe d'abord la vidéo.</p>
+  </details>
+</section>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const S={file:null,url:null,dur:0,vw:0,vh:0,words:[],sents:[],clips:[],cur:null,busy:false};
+
+window.S=S;
+// ---------- 1. Dépose ----------
+const vid=$('vid');
+$('pick').onclick=()=>$('file').click();
+$('drop').onclick=e=>{ if(e.target.id==='drop') $('file').click(); };
+['dragover','dragenter'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('hi')}));
+['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('hi')}));
+$('drop').addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f) loadFile(f); });
+$('file').onchange=e=>{ const f=e.target.files[0]; if(f) loadFile(f); };
+
+async function loadFile(f){
+  S.file=f;
+  if(S.url) URL.revokeObjectURL(S.url);
+  S.url=URL.createObjectURL(f);
+  vid.src=S.url;
+  $('meta').textContent='Chargement…';
+  await new Promise((res,rej)=>{ vid.onloadedmetadata=res; vid.onerror=()=>rej(new Error('format vidéo non lisible par ce navigateur')); });
+  // durée fiable
+  if(!isFinite(vid.duration)){ vid.currentTime=1e9; await new Promise(r=>vid.onseeked=r); vid.currentTime=0; }
+  S.dur=vid.duration; S.vw=vid.videoWidth; S.vh=vid.videoHeight;
+  $('meta').innerHTML=`<b>${esc(f.name)}</b> · ${Math.round(S.dur)} s · ${S.vw}×${S.vh} · ${(f.size/1048576).toFixed(1)} Mo`;
+  $('s2').classList.remove('off');
+  if(S.dur>5400) $('meta').innerHTML+=' <span class="warn">· plus de 90 min : la transcription risque de manquer de mémoire</span>';
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+
+// ---------- 2. Écoute ----------
+let TX=null;
+$('go').onclick=async()=>{
+  if(S.busy) return; S.busy=true; $('go').disabled=true;
+  try{
+    $('txst').textContent='Décodage de la piste audio…'; setBar(0.01);
+    const f32=await extract16k(S.file);
+    $('txst').textContent='Chargement du modèle…'; setBar(0.05);
+    if(!TX) TX=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5');
+    const {pipeline,env}=TX;
+    env.allowLocalModels=false;
+    env.backends.onnx.wasm.numThreads=Math.min(4,navigator.hardwareConcurrency||1);
+    const model=$('model').value;
+    let pct=0;
+    const t=await pipeline('automatic-speech-recognition',model,{dtype:'q8',device:'wasm',
+      progress_callback:p=>{ if(p.status==='progress'&&p.progress!=null){ pct=Math.max(pct,p.progress); setBar(0.05+0.35*pct/100); $('txst').textContent=`Téléchargement ${p.file||''} ${Math.round(pct)} %`; } }});
+    $('txst').textContent='Transcription en cours… ('+fmt(S.dur)+' de vidéo)'; setBar(0.45);
+    const t0=performance.now();
+    const timer=setInterval(()=>{ $('txst').textContent=`Transcription en cours… ${Math.round((performance.now()-t0)/1000)} s écoulées`; },1000);
+    const out=await t(f32,{language:$('lang').value||undefined,task:'transcribe',return_timestamps:'word',chunk_length_s:30,stride_length_s:5});
+    clearInterval(timer);
+    S.words=(out.chunks||[]).map(c=>({txt:(c.text||'').trim(),s:(c.timestamp&&c.timestamp[0])||0,e:(c.timestamp&&c.timestamp[1])||0})).filter(w=>w.txt);
+    for(let i=0;i<S.words.length;i++){ if(!(S.words[i].e>S.words[i].s)) S.words[i].e=S.words[i].s+0.2; if(i&&S.words[i].s<S.words[i-1].e-0.05) S.words[i].s=S.words[i-1].e; }
+    const one=S.words.map(w=>w.txt).join(' ').replace(/\s+([.,!?;:])/g,'$1');
+    $('txt').textContent=one;
+    $('txst').innerHTML=`<span class="ok">${S.words.length} mots transcrits en ${fmt((performance.now()-t0)/1000)}.</span>`;
+    setBar(1);
+    S.sents=buildSents(S.words);
+    $('s3').classList.remove('off');
+  }catch(e){ console.error(e); $('txst').textContent='Échec : '+e.message; setBar(0); }
+  S.busy=false; $('go').disabled=false;
+};
+function setBar(p){ $('pbar').style.width=(Math.max(0,Math.min(1,p))*100)+'%'; }
+
+async function extract16k(file){
+  const ab=await file.arrayBuffer();
+  const ac=new (window.AudioContext||window.webkitAudioContext)();
+  const audio=await ac.decodeAudioData(ab); await ac.close();
+  const sr=16000;
+  const off=new OfflineAudioContext(1,Math.ceil(audio.duration*sr),sr);
+  const src=off.createBufferSource(); src.buffer=audio; src.connect(off.destination); src.start();
+  return (await off.startRendering()).getChannelData(0);
+}
+
+// ---------- 3. Trouve ----------
+const HOOK=/\b(mais|alors|voil[àa]|écoute|ecoute|regarde|franchement|sinc[èe]rement|personne|jamais|toujours|secret|erreur|fou|folle|incroyable|gratuit|gagner|argent|million|milliers|pourquoi|comment|en fait|au fait|probl[èe]me|v[ée]rit[ée]|si tu|tu dois|arr[êe]te|attention|exactement|maintenant|aujourd'hui|meilleur|pire|voici|étape|premi[èe]re|deuxi[èe]me|troisi[èe]me)\b/gi;
+function buildSents(words){
+  const out=[]; let cur=[];
+  const flush=()=>{ if(!cur.length) return; const s=cur[0].s,e=cur[cur.length-1].e; out.push({s,e,dur:Math.max(.5,e-s),words:cur.slice(),text:cur.map(w=>w.txt).join(' ')}); cur=[]; };
+  for(let i=0;i<words.length;i++){
+    const w=words[i];
+    if(cur.length && w.s-cur[cur.length-1].e>1.3) flush();
+    cur.push(w);
+    if(/[.!?…]$/.test(w.txt)) flush();
+  }
+  flush();
+  for(const s of out){
+    const t=' '+s.text+' ';
+    let sc=0, m=t.match(HOOK); if(m) sc+=Math.min(12,m.length*3);
+    if(/\?/.test(s.text)) sc+=6;
+    if(/!/.test(s.text)) sc+=4;
+    if(/\d/.test(s.text)) sc+=3;
+    if(/^(et l[àa]|donc|voil[àa]|alors|regarde|[ée]coute|imagine)/i.test(s.text)) sc+=5;
+    sc+=Math.min(6,(s.words.length/Math.max(1,s.dur))*2.5);
+    s.score=sc;
+  }
+  return out;
+}
+$('find').onclick=()=>{
+  const target=+$('clen').value, num=+$('cnum').value;
+  const W=[];
+  for(let i=0;i<S.sents.length;i++){
+    let j=i, txt='';
+    while(j<S.sents.length){
+      const d=S.sents[j].e-S.sents[i].s;
+      if(d>target*1.35) break;
+      j++;
+    }
+    for(let k=j;k>i;k--){
+      const d=S.sents[k-1].e-S.sents[i].s;
+      if(d<target*0.55) break;
+      let sc=0; for(let q=i;q<k;q++) sc+=S.sents[q].score;
+      sc+=S.sents[i].score*0.4+S.sents[k-1].score*0.4;
+      sc/=Math.sqrt(Math.max(1,d/10));
+      // bornes : commencer/ finir sur une phrase plutôt que couper une idée
+      W.push({i,k,s:S.sents[i].s,e:S.sents[k-1].e,score:sc});
+    }
+  }
+  W.sort((a,b)=>b.score-a.score);
+  const chosen=[];
+  for(const w of W){ if(chosen.length>=num) break; if(chosen.some(c=>!(w.e<c.s-0.2||w.s>c.e+0.2))) continue; chosen.push(w); }
+  chosen.sort((a,b)=>a.s-b.s);
+  S.clips=chosen.map((w,n)=>{
+    let title=S.sents[w.i].text.replace(/^[^\p{L}\p{N}]+/u,'').split(/\s+/).slice(0,6).join(' ').replace(/[.,!?;:…]+$/,'');
+    if(title.length>42) title=title.slice(0,40)+'…';
+    return {id:'c'+n,s:Math.max(0,w.s-0.15),e:Math.min(S.dur,w.e+0.35),title:title||('Clip '+(n+1)),score:Math.round(w.score*10)/10,on:true,fx:.5,fy:.5,z:1};
+  });
+  renderClips(); renderExports(S.cap); $('s4').classList.remove('off'); $('s5').classList.remove('off');
+  if(S.clips[0]) selectClip(S.clips[0]);
+  $('txst').textContent+='';
+};
+function renderClips(){
+  const box=$('clips'); box.innerHTML='';
+  if(!S.clips.length){ box.innerHTML='<p class="hint">Aucun passage assez long trouvé.</p>'; return; }
+  S.clips.forEach((c,n)=>{
+    const d=document.createElement('div'); d.className='clip';
+    d.innerHTML=`<div class="row" style="justify-content:space-between"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${c.on?'checked':''} data-on="${n}"> <span class="t">${esc(c.title)}</span></label><span class="m">score ${c.score}</span></div>
+      <div class="ctl"><span class="m">de</span><input type="number" step="0.1" min="0" value="${c.s.toFixed(1)}" data-s="${n}"><span class="m">à</span><input type="number" step="0.1" min="0" value="${c.e.toFixed(1)}" data-e="${n}"><span class="m">(${Math.round(c.e-c.s)} s)</span><button class="sec" data-sel="${n}" type="button">Cadrer</button></div>`;
+    box.appendChild(d);
+  });
+  box.querySelectorAll('[data-on]').forEach(el=>el.onchange=()=>{ S.clips[+el.dataset.on].on=el.checked; if(S.cap) renderExports(S.cap); });
+  box.querySelectorAll('[data-s]').forEach(el=>el.onchange=()=>{ const c=S.clips[+el.dataset.s]; c.s=+el.value; });
+  box.querySelectorAll('[data-e]').forEach(el=>el.onchange=()=>{ const c=S.clips[+el.dataset.e]; c.e=+el.value; });
+  box.querySelectorAll('[data-sel]').forEach(el=>el.onclick=()=>selectClip(S.clips[+el.dataset.sel]));
+}
+
+// ---------- 4. Recadre + sous-titre ----------
+const pv=$('pv'), pctx=pv.getContext('2d');
+let pvTimer=null;
+
+function cropRect(c,fw,fh,k){
+  // k = facteur de zoom (1 = hauteur entière)
+  let ch=fh/(c?c.z:1), cw=ch*9/16;
+  if(cw>fw){ cw=fw; ch=cw*16/9; }
+  const fx=(c?c.fx:.5)*fw, fy=(c?c.fy:.5)*fh;
+  const x=Math.max(0,Math.min(fw-cw,fx-cw/2)), y=Math.max(0,Math.min(fh-ch,fy-ch/2));
+  return {x,y,cw,ch};
+}
+function linesFor(words,maxChars=18,maxDur=3.4){
+  const out=[]; let cur=[];
+  const flush=()=>{ if(cur.length){ out.push({s:cur[0].s,e:cur[cur.length-1].e,words:cur.slice()}); cur=[]; } };
+  for(const w of words){
+    if(cur.length && (cur.map(x=>x.txt).join(' ').length+w.txt.length+1>maxChars || w.e-cur[0].s>maxDur || w.s-cur[cur.length-1].e>0.8)) flush();
+    cur.push(w);
+  }
+  flush(); return out;
+}
+function drawFrame(ctx,W,H,c,t){
+  const k=H/1920;
+  const r=cropRect(c,S.vw,S.vh,k);
+  try{ ctx.drawImage(vid,r.x,r.y,r.cw,r.ch,0,0,W,H); }catch(e){ ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H); }
+  if(!S.words.length||!c) return;
+  const lines=linesFor(S.words.filter(w=>w.e>=c.s-1&&w.s<=c.e+1));
+  let L=null; for(const l of lines){ if(t>=l.s-0.08&&t<=l.e+0.3){ L=l; break; } }
+  if(!L) return;
+  const fs=Math.round(74*k*(+$('size').value||1));
+  ctx.font=`900 ${fs}px "Arial Black","Segoe UI Black",system-ui,Arial,sans-serif`;
+  ctx.textBaseline='middle'; ctx.lineJoin='round'; ctx.miterLimit=2;
+  const maxW=W*0.88, gap=fs*0.28;
+  const rows=[[]]; let rw=0;
+  for(const w of L.words){
+    const ww=ctx.measureText(w.txt).width;
+    if(rows[rows.length-1].length && rw+gap+ww>maxW){ rows.push([]); rw=0; }
+    const row=rows[rows.length-1]; row.push({w,ww}); rw+= (row.length>1?gap:0)+ww;
+  }
+  const lh=fs*1.18, yFrac=+$('pos').value;
+  const totalH=rows.length*lh, y0=H*yFrac-totalH/2;
+  rows.forEach((row,ri)=>{
+    const rowW=row.reduce((a,x,i)=>a+x.ww+(i?gap:0),0);
+    let x=(W-rowW)/2, y=y0+ri*lh+lh/2;
+    for(const {w,ww} of row){
+      const active=t>=w.s-0.03&&t<=w.e+0.08;
+      ctx.strokeStyle='rgba(0,0,0,.92)'; ctx.lineWidth=fs*0.16;
+      ctx.strokeText(w.txt,x,y);
+      ctx.fillStyle=active?'#ffd400':'#ffffff';
+      ctx.fillText(w.txt,x,y);
+      x+=ww+gap;
+    }
+  });
+}
+function selectClip(c){
+  S.cur=c; $('pvname').innerHTML=`<b>${esc(c.title)}</b> · ${fmt(c.s)} → ${fmt(c.e)} (${Math.round(c.e-c.s)} s)`;
+  $('zoom').value=c.z; $('zv').textContent=c.z.toFixed(2);
+  drawPreviewAt(c.s);
+}
+function drawPreviewAt(t){
+  vid.currentTime=t;
+  const go=()=>drawFrame(pctx,pv.width,pv.height,S.cur,t);
+  if(vid.readyState>=2) go(); else vid.onseeked=go;
+}
+$('zoom').oninput=()=>{ if(!S.cur) return; S.cur.z=+$('zoom').value; $('zv').textContent=S.cur.z.toFixed(2); drawFrame(pctx,pv.width,pv.height,S.cur,vid.currentTime||S.cur.s); };
+$('pos').onchange=$('size').onchange=()=>{ if(S.cur) drawFrame(pctx,pv.width,pv.height,S.cur,vid.currentTime||S.cur.s); };
+pv.addEventListener('pointerdown',e=>{
+  if(!S.cur) return;
+  const b=pv.getBoundingClientRect(), px=(e.clientX-b.left)/b.width, py=(e.clientY-b.top)/b.height;
+  const r=cropRect(S.cur,S.vw,S.vh,pv.height/1920);
+  S.cur.fx=(r.x+px*r.cw)/S.vw; S.cur.fy=(r.y+py*r.ch)/S.vh;
+  drawFrame(pctx,pv.width,pv.height,S.cur,vid.currentTime||S.cur.s);
+});
+$('play').onclick=async()=>{
+  if(!S.cur||S.busy) return;
+  if(pvTimer){ cancelAnimationFrame(pvTimer); pvTimer=null; vid.pause(); return; }
+  vid.muted=false; vid.currentTime=S.cur.s;
+  await new Promise(r=>vid.onseeked=r);
+  await vid.play();
+  const c=S.cur;
+  const loop=()=>{
+    if(!S.busy&&vid.currentTime>=c.e){ vid.pause(); pvTimer=null; return; }
+    drawFrame(pctx,pv.width,pv.height,c,vid.currentTime);
+    pvTimer=requestAnimationFrame(loop);
+  };
+  loop();
+};
+
+// ---------- 5. Poste ----------
+let audioCtx=null;
+async function capabilities(){
+  const cap={mp4w:false,webm:false,aac:false,avc:false,recmp4:false};
+  try{ cap.recmp4=MediaRecorder.isTypeSupported('video/mp4;codecs=avc1.640028,mp4a.40.2'); }catch(e){}
+  cap.webm=MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')||MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus');
+  if(window.VideoEncoder){
+    for(const c of ['avc1.640028','avc1.4d0028','avc1.42E01E']){
+      try{ const s=await VideoEncoder.isConfigSupported({codec:c,width:1080,height:1920,bitrate:6e6,framerate:30}); if(s.supported){ cap.avc=c; break; } }catch(e){}
+    }
+    if(window.AudioEncoder){
+      for(const c of ['mp4a.40.2']){
+        try{ const s=await AudioEncoder.isConfigSupported({codec:c,sampleRate:48000,numberOfChannels:2,bitrate:128000}); if(s.supported) cap.aac=true; }catch(e){}
+      }
+    }
+  }
+  cap.mp4w=!!(cap.avc&&cap.aac&&window.MediaStreamTrackProcessor);
+  return cap;
+}
+function renderExports(cap){
+  const box=$('exports'); box.innerHTML='';
+  const mode=cap.mp4w?'mp4':(cap.recmp4?'mp4rec':(cap.webm?'webm':'none'));
+  S.mode=mode;
+  const lab={mp4:'MP4 (WebCodecs H.264'+(cap.aac?'/AAC':'')+')',mp4rec:'MP4 (MediaRecorder)',webm:'WebM (VP9/Opus)',none:'aucun format vidéo supporté'}[mode];
+  if(mode==='none'){ box.innerHTML='<p class="warn">Ce navigateur ne sait pas enregistrer de vidéo.</p>'; return; }
+  const n=document.createElement('p'); n.className='hint'; n.textContent='Sortie : '+lab; box.appendChild(n);
+  S.clips.filter(c=>c.on).forEach((c,i)=>{
+    const d=document.createElement('div'); d.className='clip';
+    d.innerHTML=`<div class="t">${esc(c.title)}</div><div class="m">${Math.round(c.e-c.s)} s · ${fmt(c.s)} → ${fmt(c.e)}</div>
+      <div class="ctl"><button data-x="${i}" type="button">Exporter</button><span class="m" data-st="${i}">—</span></div>
+      <div class="res" data-res="${i}"></div>`;
+    box.appendChild(d);
+  });
+  box.querySelectorAll('[data-x]').forEach(el=>el.onclick=async()=>{
+    const c=S.clips.filter(x=>x.on)[+el.dataset.x];
+    el.disabled=true; $('exports').querySelectorAll('button').forEach(b=>b.disabled=true);
+    try{ await exportClip(c, +el.dataset.x); }catch(e){ console.error(e); $('exports').querySelector(`[data-st="${el.dataset.x}"]`).textContent='Échec : '+e.message; }
+    $('exports').querySelectorAll('button').forEach(b=>b.disabled=false);
+  });
+}
+async function exportClip(c,idx){
+  if(S.busy) return; S.busy=true;
+  const st=$('exports').querySelector(`[data-st="${idx}"]`), res=$('exports').querySelector(`[data-res="${idx}"]`);
+  const cap={avc:S.cap.avc,aac:S.cap.aac};
+  if(S.mode==='mp4'){
+    try{ await recordMP4(c,st,cap); }
+    catch(e){ console.warn('MP4 a échoué, repli WebM', e); st.textContent='Repli WebM…'; await recordMediaRecorder(c,st,'video/webm;codecs=vp9,opus'); }
+  } else await recordMediaRecorder(c,st, S.mode==='mp4rec'?'video/mp4;codecs=avc1.640028,mp4a.40.2':'video/webm;codecs=vp9,opus');
+  // résultat
+  const blob=S.lastBlob, ext=S.lastExt;
+  const url=URL.createObjectURL(blob);
+  const srt=makeSRT(S.words.filter(w=>w.s>=c.s-0.2&&w.e<=c.e+0.3),c.s);
+  const surl=URL.createObjectURL(new Blob([srt],{type:'text/plain'}));
+  const fn=c.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,40)||('clip-'+(idx+1));
+  res.innerHTML=`<a href="${url}" download="${fn}.${ext}">Télécharger ${fn}.${ext}</a> · <a href="${surl}" download="${fn}.srt">sous-titres .srt</a> · ${(blob.size/1048576).toFixed(1)} Mo`;
+  st.textContent='Terminé'; S.busy=false;
+}
+function makeSRT(words,offset){
+  const lines=linesFor(words.map(w=>({...w,s:w.s-offset,e:w.e-offset})),38,4.5);
+  const ts=t=>{ const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60; return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${s.toFixed(3).padStart(6,'0').replace('.',',')}`; };
+  return lines.map((l,i)=>`${i+1}\n${ts(Math.max(0,l.s))} --> ${ts(Math.max(0.1,l.e))}\n${l.words.map(w=>w.txt).join(' ')}\n`).join('\n');
+}
+async function startPlayback(c){
+  vid.muted=false; vid.volume=1;
+  vid.currentTime=c.s;
+  await new Promise(r=>vid.onseeked=r);
+}
+async function recordMediaRecorder(c,st,mime){
+  const cv=document.createElement('canvas'); cv.width=1080; cv.height=1920;
+  const cx=cv.getContext('2d');
+  await startPlayback(c);
+  let stream;
+  try{ await vid.play(); stream=vid.captureStream?vid.captureStream():vid.mozCaptureStream(); }
+  catch(e){ throw new Error('lecture refusée : '+e.message); }
+  const out=cv.captureStream(30);
+  stream.getAudioTracks().forEach(t=>out.addTrack(t));
+  if(!MediaRecorder.isTypeSupported(mime)) mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':'';
+  const rec=new MediaRecorder(out, mime?{mimeType:mime,videoBitsPerSecond:6e6}:{videoBitsPerSecond:6e6});
+  const chunks=[]; rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+  const done=new Promise(r=>rec.onstop=r);
+  rec.start(250);
+  await new Promise(resolve=>{
+    const loop=()=>{
+      if(vid.currentTime>=c.e||vid.ended){ vid.pause(); resolve(); return; }
+      drawFrame(cx,1080,1920,c,vid.currentTime);
+      st.textContent='Export '+Math.round(Math.max(0,vid.currentTime-c.s))+' / '+Math.round(c.e-c.s)+' s';
+      requestAnimationFrame(loop);
+    };
+    loop();
+  });
+  rec.stop(); await done;
+  S.lastBlob=new Blob(chunks,{type:mime||'video/webm'});
+  S.lastExt=(mime||'').includes('mp4')?'mp4':'webm';
+}
+async function recordMP4(c,st,cap){
+  const {Muxer,ArrayBufferTarget}=await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/+esm');
+  const cv=document.createElement('canvas'); cv.width=1080; cv.height=1920;
+  const cx=cv.getContext('2d');
+  await startPlayback(c);
+  if(!audioCtx) audioCtx=new AudioContext({sampleRate:48000});
+  await audioCtx.resume();
+  let encErr=null;
+  const target=new ArrayBufferTarget();
+  const muxer=new Muxer({target,video:{codec:'avc',width:1080,height:1920,frameRate:30},audio:{codec:'aac',sampleRate:48000,numberOfChannels:2},fastStart:'in-memory',firstTimestampBehavior:'offset'});
+  const venc=new VideoEncoder({output:(chunk,meta)=>{ try{muxer.addVideoChunk(chunk,meta)}catch(e){encErr=e} },error:e=>encErr=e});
+  venc.configure({codec:cap.avc,width:1080,height:1920,bitrate:6e6,framerate:30,latencyMode:'realtime'});
+  const aenc=new AudioEncoder({output:(chunk,meta)=>{ try{muxer.addAudioChunk(chunk,meta)}catch(e){encErr=e} },error:e=>encErr=e});
+  aenc.configure({codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:128000});
+  // audio : captureStream de l'élément -> WebAudio -> ScriptProcessor -> AudioData (nos propres horodatages)
+  const cs=vid.captureStream();
+  const at=cs.getAudioTracks()[0];
+  if(!at) throw new Error('piste audio introuvable');
+  const srcNode=audioCtx.createMediaStreamSource(new MediaStream([at]));
+  const sp=audioCtx.createScriptProcessor(4096,2,2);
+  const zero=audioCtx.createGain(); zero.gain.value=0;
+  let sampleBase=0;
+  sp.onaudioprocess=e=>{
+    if(encErr) return;
+    const n=e.inputBuffer.length;
+    const ch0=e.inputBuffer.getChannelData(0), ch1=e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):ch0;
+    const planar=new Float32Array(n*2); planar.set(ch0,0); planar.set(ch1,n);
+    const ad=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(sampleBase/48000*1e6),data:planar});
+    sampleBase+=n;
+    try{ aenc.encode(ad); }catch(err){ encErr=err; }
+    ad.close();
+  };
+  srcNode.connect(sp); sp.connect(zero); zero.connect(audioCtx.destination);
+  let vi=0;
+  await vid.play();
+  await new Promise(resolve=>{
+    const loop=()=>{
+      const t=vid.currentTime;
+      if(t>=c.e||vid.ended){ resolve(); return; }
+      drawFrame(cx,1080,1920,c,t);
+      const frame=new VideoFrame(cv,{timestamp:Math.max(0,Math.round((t-c.s)*1e6)),duration:33333});
+      try{ venc.encode(frame,{keyFrame:(vi++%60===0)}); }catch(e){ encErr=e; }
+      frame.close();
+      if(vi%15===0) st.textContent='Export '+Math.round(t-c.s)+' / '+Math.round(c.e-c.s)+' s';
+      requestAnimationFrame(loop);
+    };
+    loop();
+  });
+  vid.pause();
+  try{ srcNode.disconnect(); sp.disconnect(); zero.disconnect(); }catch(e){}
+  at.stop();
+  await venc.flush(); await aenc.flush();
+  if(encErr) throw encErr;
+  muxer.finalize();
+  S.lastBlob=new Blob([target.buffer],{type:'video/mp4'}); S.lastExt='mp4';
+}
+
+// init
+(S.cap=await capabilities(), renderExports(S.cap));
+window.__app={buildSents,renderClips,renderExports,selectClip,drawFrame,exportClip};
+</script>
+</body>
+</html>
